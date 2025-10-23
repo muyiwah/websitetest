@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container2 {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            background-color: #ecf0f1;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            color: #2c3e50;
+        }
+
+        .category-btn:hover {
+            background-color: #d5dbdb;
+        }
+
+        .category-btn.active {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            aspect-ratio: 1;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-item .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+            color: white;
+            padding: 15px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .overlay {
+            transform: translateY(0);
+        }
+
+        .gallery-item .categories-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .gallery-item .category-tag {
+            background-color: rgba(52, 152, 219, 0.8);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+        }
+
+        .load-more-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .load-more-btn {
+            padding: 12px 30px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .load-more-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .load-more-btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .no-images {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .category-btn {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Image Gallery</h1>
+            <p>Browse through our collection of images organized by categories. Click on a category to filter images.</p>
+        </header>
+
+        <div class="categories" id="categories-container">
+            <!-- Categories will be dynamically added here -->
+        </div>
+
+        <div class="gallery" id="gallery-container">
+            <!-- Gallery items will be dynamically added here -->
+        </div>
+
+        <div class="load-more-container">
+            <button class="load-more-btn" id="load-more-btn">Load More</button>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for images and categories
+        const categories = [
+            { id: 'nature', name: 'Nature' },
+            { id: 'animals', name: 'Animals' },
+            { id: 'architecture', name: 'Architecture' },
+            { id: 'food', name: 'Food' },
+            { id: 'travel', name: 'Travel' },
+            { id: 'art', name: 'Art' },
+            { id: 'technology', name: 'Technology' },
+            { id: 'sports', name: 'Sports' }
+        ];
+
+        // Sample images with multiple categories
+        const images = [
+            { id: 1, src: 'https://picsum.photos/id/10/500/500', title: 'Forest Path', categories: ['nature', 'travel'] },
+            { id: 2, src: 'https://picsum.photos/id/11/500/500', title: 'Coastal View', categories: ['nature', 'travel'] },
+            { id: 3, src: 'https://picsum.photos/id/12/500/500', title: 'Mountain Range', categories: ['nature'] },
+            { id: 4, src: 'https://picsum.photos/id/13/500/500', title: 'Northern Lights', categories: ['nature', 'travel'] },
+            { id: 5, src: 'https://picsum.photos/id/14/500/500', title: 'Desert Landscape', categories: ['nature'] },
+            { id: 6, src: 'https://picsum.photos/id/15/500/500', title: 'Waterfall', categories: ['nature'] },
+            { id: 7, src: 'https://picsum.photos/id/16/500/500', title: 'Forest Stream', categories: ['nature'] },
+            { id: 8, src: 'https://picsum.photos/id/17/500/500', title: 'Mountain Lake', categories: ['nature'] },
+            { id: 9, src: 'https://picsum.photos/id/18/500/500', title: 'Deer in Forest', categories: ['nature', 'animals'] },
+            { id: 10, src: 'https://picsum.photos/id/19/500/500', title: 'Fox', categories: ['animals'] },
+            { id: 11, src: 'https://picsum.photos/id/20/500/500', title: 'Eagle', categories: ['animals'] },
+            { id: 12, src: 'https://picsum.photos/id/21/500/500', title: 'Penguins', categories: ['animals'] },
+            { id: 13, src: 'https://picsum.photos/id/22/500/500', title: 'Tiger', categories: ['animals'] },
+            { id: 14, src: 'https://picsum.photos/id/23/500/500', title: 'Bear', categories: ['animals'] },
+            { id: 15, src: 'https://picsum.photos/id/24/500/500', title: 'Modern Building', categories: ['architecture'] },
+            { id: 16, src: 'https://picsum.photos/id/25/500/500', title: 'Bridge', categories: ['architecture'] },
+            { id: 17, src: 'https://picsum.photos/id/26/500/500', title: 'Skyscraper', categories: ['architecture'] },
+            { id: 18, src: 'https://picsum.photos/id/27/500/500', title: 'Historic Building', categories: ['architecture', 'travel'] },
+            { id: 19, src: 'https://picsum.photos/id/28/500/500', title: 'Pasta Dish', categories: ['food'] },
+            { id: 20, src: 'https://picsum.photos/id/29/500/500', title: 'Fresh Fruits', categories: ['food'] },
+            { id: 21, src: 'https://picsum.photos/id/30/500/500', title: 'Coffee', categories: ['food'] },
+            { id: 22, src: 'https://picsum.photos/id/31/500/500', title: 'City Skyline', categories: ['architecture', 'travel'] },
+            { id: 23, src: 'https://picsum.photos/id/32/500/500', title: 'Beach', categories: ['travel', 'nature'] },
+            { id: 24, src: 'https://picsum.photos/id/33/500/500', title: 'Mountain Village', categories: ['travel'] },
+            { id: 25, src: 'https://picsum.photos/id/34/500/500', title: 'Abstract Painting', categories: ['art'] },
+            { id: 26, src: 'https://picsum.photos/id/35/500/500', title: 'Sculpture', categories: ['art'] },
+            { id: 27, src: 'https://picsum.photos/id/36/500/500', title: 'Digital Art', categories: ['art', 'technology'] },
+            { id: 28, src: 'https://picsum.photos/id/37/500/500', title: 'Laptop', categories: ['technology'] },
+            { id: 29, src: 'https://picsum.photos/id/38/500/500', title: 'Smartphone', categories: ['technology'] },
+            { id: 30, src: 'https://picsum.photos/id/39/500/500', title: 'Soccer', categories: ['sports'] },
+            { id: 31, src: 'https://picsum.photos/id/40/500/500', title: 'Basketball', categories: ['sports'] },
+            { id: 32, src: 'https://picsum.photos/id/41/500/500', title: 'Tennis', categories: ['sports'] },
+            { id: 33, src: 'https://picsum.photos/id/42/500/500', title: 'Mountain Biking', categories: ['sports', 'nature'] },
+            { id: 34, src: 'https://picsum.photos/id/43/500/500', title: 'Snowboarding', categories: ['sports'] },
+            { id: 35, src: 'https://picsum.photos/id/44/500/500', title: 'Surfing', categories: ['sports'] },
+            { id: 36, src: 'https://picsum.photos/id/45/500/500', title: 'Cooking', categories: ['food', 'art'] },
+            { id: 37, src: 'https://picsum.photos/id/46/500/500', title: 'Camping', categories: ['travel', 'nature'] },
+            { id: 38, src: 'https://picsum.photos/id/47/500/500', title: 'Hiking', categories: ['sports', 'nature'] },
+            { id: 39, src: 'https://picsum.photos/id/48/500/500', title: 'Wildflowers', categories: ['nature'] },
+            { id: 40, src: 'https://picsum.photos/id/49/500/500', title: 'Cat', categories: ['animals'] },
+            { id: 41, src: 'https://picsum.photos/id/50/500/500', title: 'Dog', categories: ['animals'] },
+            { id: 42, src: 'https://picsum.photos/id/51/500/500', title: 'Bird', categories: ['animals'] },
+            { id: 43, src: 'https://picsum.photos/id/52/500/500', title: 'Fish', categories: ['animals'] },
+            { id: 44, src: 'https://picsum.photos/id/53/500/500', title: 'Butterfly', categories: ['animals', 'nature'] },
+            { id: 45, src: 'https://picsum.photos/id/54/500/500', title: 'Library', categories: ['architecture'] },
+            { id: 46, src: 'https://picsum.photos/id/55/500/500', title: 'Museum', categories: ['architecture', 'art'] },
+            { id: 47, src: 'https://picsum.photos/id/56/500/500', title: 'Theater', categories: ['architecture', 'art'] },
+            { id: 48, src: 'https://picsum.photos/id/57/500/500', title: 'Stadium', categories: ['architecture', 'sports'] },
+            { id: 49, src: 'https://picsum.photos/id/58/500/500', title: 'Market', categories: ['travel', 'food'] },
+            { id: 50, src: 'https://picsum.photos/id/59/500/500', title: 'Festival', categories: ['travel', 'art'] }
+        ];
+
+        // State variables
+        let currentCategory = 'all';
+        let visibleCount = 20;
+        const imagesPerLoad = 20;
+
+        // DOM elements
+        const categoriesContainer = document.getElementById('categories-container');
+        const galleryContainer = document.getElementById('gallery-container');
+        const loadMoreBtn = document.getElementById('load-more-btn');
+
+        // Initialize the gallery
+        function initGallery() {
+            renderCategories();
+            renderGallery();
+            
+            // Add event listener for load more button
+            loadMoreBtn.addEventListener('click', loadMoreImages);
+        }
+
+        // Render category buttons
+        function renderCategories() {
+            // Add "All" category
+            const allButton = document.createElement('button');
+            allButton.className = 'category-btn active';
+            allButton.textContent = 'All';
+            allButton.dataset.category = 'all';
+            allButton.addEventListener('click', handleCategoryClick);
+            categoriesContainer.appendChild(allButton);
+            
+            // Add other categories
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = 'category-btn';
+                button.textContent = category.name;
+                button.dataset.category = category.id;
+                button.addEventListener('click', handleCategoryClick);
+                categoriesContainer.appendChild(button);
+            });
+        }
+
+        // Handle category button click
+        function handleCategoryClick(e) {
+            const selectedCategory = e.target.dataset.category;
+            
+            // Update active category button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            e.target.classList.add('active');
+            
+            // Update current category and reset visible count
+            currentCategory = selectedCategory;
+            visibleCount = 20;
+            
+            // Re-render gallery
+            renderGallery();
+        }
+
+        // Render gallery based on current category and visible count
+        function renderGallery() {
+            // Clear gallery
+            galleryContainer.innerHTML = '';
+            
+            // Filter images based on current category
+            let filteredImages = images;
+            if (currentCategory !== 'all') {
+                filteredImages = images.filter(image => 
+                    image.categories.includes(currentCategory)
+                );
+            }
+            
+            // Show message if no images found
+            if (filteredImages.length === 0) {
+                const noImagesMessage = document.createElement('div');
+                noImagesMessage.className = 'no-images';
+                noImagesMessage.textContent = 'No images found in this category.';
+                galleryContainer.appendChild(noImagesMessage);
+                loadMoreBtn.disabled = true;
+                return;
+            }
+            
+            // Show only the visible images
+            const imagesToShow = filteredImages.slice(0, visibleCount);
+            
+            // Render images
+            imagesToShow.forEach(image => {
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+                
+                const img = document.createElement('img');
+                img.src = image.src;
+                img.alt = image.title;
+                
+                const overlay = document.createElement('div');
+                overlay.className = 'overlay';
+                
+                const title = document.createElement('h3');
+                title.textContent = image.title;
+                
+                const categoriesList = document.createElement('div');
+                categoriesList.className = 'categories-list';
+                
+                // Add category tags
+                image.categories.forEach(categoryId => {
+                    const category = categories.find(cat => cat.id === categoryId);
+                    if (category) {
+                        const categoryTag = document.createElement('span');
+                        categoryTag.className = 'category-tag';
+                        categoryTag.textContent = category.name;
+                        categoriesList.appendChild(categoryTag);
+                    }
+                });
+                
+                overlay.appendChild(title);
+                overlay.appendChild(categoriesList);
+                galleryItem.appendChild(img);
+                galleryItem.appendChild(overlay);
+                galleryContainer.appendChild(galleryItem);
+            });
+            
+            // Update load more button state
+            loadMoreBtn.disabled = visibleCount >= filteredImages.length;
+        }
+
+        // Load more images
+        function loadMoreImages() {
+            visibleCount += imagesPerLoad;
+            renderGallery();
+        }
+
+        // Initialize the gallery when the page loads
+        document.addEventListener('DOMContentLoaded', initGallery);
+    </script>
+</body>
+</html>
